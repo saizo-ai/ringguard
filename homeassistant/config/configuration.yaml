@@ -1,0 +1,25 @@
+default_config:
+
+homeassistant:
+  name: RingGuard
+  unit_system: us_customary
+  time_zone: UTC
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+rest_command:
+  ringguard_event:
+    url: "http://ringguard-api:8787/events/ring"
+    method: post
+    content_type: "application/json"
+    payload: >
+      {
+        "source": "home_assistant",
+        "camera": "{{ camera | default('unknown') }}",
+        "event_type": "{{ event_type | default('unknown') }}",
+        "entity_id": "{{ entity_id | default('unknown') }}",
+        "timestamp": "{{ now().isoformat() }}",
+        "payload": {{ payload | default({}) | tojson }}
+      }

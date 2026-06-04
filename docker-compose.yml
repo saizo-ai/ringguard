@@ -1,0 +1,57 @@
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: ringguard-homeassistant
+    restart: unless-stopped
+    privileged: true
+    environment:
+      TZ: America/Los_Angeles
+    volumes:
+      - ./homeassistant/config:/config
+    ports:
+      - "8123:8123"
+    depends_on:
+      ringguard-api:
+        condition: service_started
+
+  ringguard-api:
+    build:
+      context: ./ringguard_api
+    container_name: ringguard-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: America/Los_Angeles
+      RINGGUARD_DATA_DIR: /data
+      RINGGUARD_EVENT_DIR: /data/events
+      RINGGUARD_HA_DB_PATH: /ha-config/home-assistant_v2.db
+      RINGGUARD_CALL_DRY_RUN: ${RINGGUARD_CALL_DRY_RUN:-true}
+      RINGGUARD_CALL_ALWAYS: ${RINGGUARD_CALL_ALWAYS:-false}
+    volumes:
+      - ./data:/data
+      - ./homeassistant/config:/ha-config:ro
+    ports:
+      - "8787:8787"
+
+  ringguard-worker:
+    build:
+      context: ./ringguard_api
+    container_name: ringguard-worker
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    env_file:
+      - .env
+    environment:
+      TZ: America/Los_Angeles
+      RINGGUARD_DATA_DIR: /data
+      RINGGUARD_EVENT_DIR: /data/events
+      RINGGUARD_HA_DB_PATH: /ha-config/home-assistant_v2.db
+      RINGGUARD_CALL_DRY_RUN: ${RINGGUARD_CALL_DRY_RUN:-true}
+      RINGGUARD_CALL_ALWAYS: ${RINGGUARD_CALL_ALWAYS:-false}
+    volumes:
+      - ./data:/data
+      - ./homeassistant/config:/ha-config:ro
+    depends_on:
+      ringguard-api:
+        condition: service_started

@@ -1,0 +1,37 @@
+data/
+.env
+project-log.html
+*.pyc
+*.pyo
+*.pyd
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Home Assistant runtime state. Keep the starter YAML files in
+# homeassistant/config tracked, but ignore generated state/cache/database files.
+homeassistant/config/.HA_VERSION
+homeassistant/config/.cloud/
+homeassistant/config/.cache/
+homeassistant/config/.ha_run.lock
+homeassistant/config/.storage/
+homeassistant/config/deps/
+homeassistant/config/home-assistant.log*
+homeassistant/config/home-assistant_v2.db*
+homeassistant/config/home-assistant_v2.db-*
+homeassistant/config/tts/
+homeassistant/config/www/
+homeassistant/config/custom_components/
+homeassistant/config/esphome/
+homeassistant/config/.uuid
+homeassistant/config/blueprints/
